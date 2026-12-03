@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ялинка 8-А класу Ліцею № 105 м. Києва — 2027</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at 50% 25%, #132542 0%, #091326 65%, #040914 100%);
+    color: #ffffff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    overflow-x: hidden;
+    position: relative;
+    padding: 16px 12px 24px;
+    user-select: none;
+  }
+
+  /* Сніг */
+  #snow-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Верхня панель */
+  .top-bar {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    background: rgba(15, 31, 58, 0.72);
+    border: 1px solid rgba(255, 215, 0, 0.25);
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    margin-bottom: 10px;
+  }
+
+  .counter {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #e2e8f0;
+  }
+
+  .counter span {
+    color: #ffd700;
+    font-weight: 800;
+  }
+
+  .sound-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .sound-btn:hover {
+    background: rgba(255, 215, 0, 0.2);
+    border-color: #ffd700;
+  }
+
+  /* Заголовок */
+  header {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-size: clamp(1.3rem, 3.5vw, 2rem);
+    font-weight: 800;
+    color: #ffd700;
+    text-shadow: 0 2px 14px rgba(255, 215, 0, 0.45);
+    letter-spacing: 0.3px;
+  }
+
+  .subtitle {
+    font-size: clamp(0.88rem, 2.2vw, 1.05rem);
+    color: #cbd5e1;
+    margin-top: 4px;
+  }
+
+  /* Сцена з ялинкою */
+  .scene {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 680px;
+    height: 610px;
+    margin: 4px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tree-svg {
+    width: 100%;
+    height: 100%;
+    max-width: 640px;
+    overflow: visible;
+    filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.65));
+  }
+
+  /* Світіння тризуба */
+  .trident-part {
+    opacity: 0.18;
+    fill: #64748b;
+    stroke: #94a3b8;
+    stroke-width: 1.5;
+    transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .trident-part.lit {
+    opacity: 1;
+    fill: url(#goldGrad);
+    stroke: #fff3b0;
+    stroke-width: 1.8;
+    filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.95));
+  }
+
+  .trident-complete {
+    animation: tridentPulse 2.2s infinite ease-in-out;
+  }
+
+  @keyframes tridentPulse {
+    0%, 100% { filter: drop-shadow(0 0 14px rgba(255, 215, 0, 0.85)); }
+    50% { filter: drop-shadow(0 0 28px rgba(255, 230, 80, 1)); }
+  }
+
+  /* Кнопки-вогники гірлянди */
+  .garland-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .bulb-btn {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 2px solid #38bdf8;
+    background: linear-gradient(135deg, #0f3a7d 0%, #1d4ed8 100%);
+    color: #f8fafc;
+    font-size: clamp(0.78rem, 2vw, 0.95rem);
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.35);
+    transition: transform 0.25s ease, box-shadow 0.35s ease, background 0.35s ease, border-color 0.35s ease;
+    white-space: nowrap;
+  }
+
+  .bulb-btn::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 6px;
+    background: #334155;
+    border-radius: 2px 2px 0 0;
+  }
+
+  .bulb-btn:hover {
+    transform: translate(-50%, -50%) scale(1.08);
+    border-color: #fde047;
+  }
+
+  .bulb-btn.lit {
+    background: linear-gradient(135deg, #f59e0b 0%, #facc15 55%, #fef08a 100%);
+    border-color: #ffffff;
+    color: #1e1b08;
+    box-shadow: 0 0 18px #facc15, 0 0 34px rgba(250, 204, 21, 0.75);
+    animation: bulbGlow 2.4s infinite alternate ease-in-out;
+  }
+
+  /* Виділена кнопка 2027 */
+  .bulb-btn.year-2027 {
+    padding: 10px 22px;
+    font-size: clamp(1.05rem, 2.8vw, 1.35rem);
+    font-weight: 900;
+    letter-spacing: 1px;
+    border: 2.5px solid #ffd700;
+    background: linear-gradient(135deg, #78350f 0%, #b45309 50%, #d97706 100%);
+    color: #fef08a;
+    box-shadow: 0 0 16px rgba(255, 215, 0, 0.55), 0 6px 16px rgba(0, 0, 0, 0.55);
+  }
+
+  .bulb-btn.year-2027.lit {
+    background: linear-gradient(135deg, #f59e0b 0%, #ffd700 50%, #fffbeb 100%);
+    border-color: #ffffff;
+    color: #451a03;
+    box-shadow: 0 0 24px #ffd700, 0 0 48px rgba(255, 215, 0, 0.95);
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+
+  @keyframes bulbGlow {
+    0% { box-shadow: 0 0 14px #facc15, 0 0 26px rgba(250, 204, 21, 0.65); }
+    100% { box-shadow: 0 0 22px #fde047, 0 0 40px rgba(253, 224, 71, 0.95); }
+  }
+
+  /* Фінальний напис поверх ялинки (не приховує ялинку) */
+  .final-banner {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px) scale(0.95);
+    width: 92%;
+    max-width: 580px;
+    background: rgba(9, 20, 42, 0.76);
+    border: 2px solid rgba(255, 215, 0, 0.85);
+    border-radius: 18px;
+    padding: 14px 18px;
+    text-align: center;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 0 24px rgba(255, 215, 0, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 20;
+  }
+
+  .final-banner.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .final-banner p {
+    font-size: clamp(1rem, 2.5vw, 1.24rem);
+    font-weight: 800;
+    line-height: 1.4;
+    color: #fef08a;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+  }
+
+  /* Нижня панель */
+  .bottom-controls {
+    position: relative;
+    z-index: 10;
+    margin-top: 8px;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  .reset-btn {
+    background: rgba(30, 58, 138, 0.75);
+    border: 1.5px solid rgba(147, 197, 253, 0.5);
+    color: #f8fafc;
+    padding: 9px 20px;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .reset-btn:hover {
+    background: rgba(37, 99, 235, 0.9);
+    border-color: #ffd700;
+    color: #ffd700;
+  }
+
+  @media (max-width: 520px) {
+    .scene {
+      height: 530px;
+    }
+    .bulb-btn {
+      padding: 5px 10px;
+      font-size: 0.74rem;
+    }
+    .bulb-btn.year-2027 {
+      padding: 8px 16px;
+      font-size: 1rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="snow-canvas"></canvas>
+
+<div class="top-bar">
+  <div class="counter">Запалено вогників: <span id="count">0</span> / 9</div>
+  <button class="sound-btn" id="soundToggle" type="button">🔊 Звук: УВІМК.</button>
+</div>
+
+<header>
+  <h1>Ялинка 8-А класу Ліцею № 105 м. Києва</h1>
+  <div class="subtitle">Натискай на вогники гірлянди, щоб запалити ялинку та скласти Тризуб</div>
+</header>
+
+<main class="scene">
+  <svg class="tree-svg" viewBox="0 0 600 620" xmlns="http://www.w3.org/2000/svg" aria-label="Новорічна ялинка з Тризубом">
+    <defs>
+      <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fff3b0"/>
+        <stop offset="45%" stop-color="#ffd700"/>
+        <stop offset="100%" stop-color="#d97706"/>
+      </linearGradient>
+
+      <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#3e2212"/>
+        <stop offset="50%" stop-color="#6b3e26"/>
+        <stop offset="100%" stop-color="#2d170b"/>
+      </linearGradient>
+
+      <linearGradient id="treeDark" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#0d4a2b"/>
+        <stop offset="100%" stop-color="#062917"/>
+      </linearGradient>
+
+      <linearGradient id="treeMid" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#157343"/>
+        <stop offset="100%" stop-color="#0b4628"/>
+      </linearGradient>
+
+      <linearGradient id="treeLight" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#229958"/>
+        <stop offset="100%" stop-color="#115c34"/>
+      </linearGradient>
+
+      <radialGradient id="topAura" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="rgba(255, 215, 0, 0.35)"/>
+        <stop offset="100%" stop-color="rgba(255, 215, 0, 0)"/>
+      </radialGradient>
+    </defs>
+
+    <!-- Сяйво навколо верхівки -->
+    <circle cx="300" cy="68" r="68" fill="url(#topAura)"/>
+
+    <!-- Стовбур і підставка -->
+    <rect x="276" y="520" width="48" height="62" rx="6" fill="url(#trunkGrad)"/>
+    <ellipse cx="300" cy="584" rx="85" ry="14" fill="#1e293b" stroke="#ffd700" stroke-width="1.5" opacity="0.85"/>
+
+    <!-- Яруси реалістичних пухнастих гілок -->
+    <!-- Нижній ярус (5) -->
+    <g id="tier-5">
+      <path d="M300,360 L105,515 L145,508 L125,532 L185,518 L175,540 L235,524 L250,542 L300,526 L350,542 L365,524 L425,540 L415,518 L475,532 L455,508 L495,515 Z" fill="url(#treeDark)"/>
+      <path d="M300,350 L122,498 L162,492 L148,514 L205,502 L198,522 L255,508 L272,524 L300,510 L328,524 L345,508 L402,522 L395,502 L452,514 L438,492 L478,498 Z" fill="url(#treeMid)"/>
+    </g>
+
+    <!-- Ярус 4 -->
+    <g id="tier-4">
+      <path d="M300,285 L140,425 L176,418 L160,440 L215,428 L208,448 L260,434 L274,450 L300,436 L326,450 L340,434 L392,448 L385,428 L440,440 L424,418 L460,425 Z" fill="url(#treeDark)"/>
+      <path d="M300,276 L156,408 L192,402 L180,422 L232,412 L226,430 L275,418 L300,428 L325,418 L374,430 L368,412 L420,422 L408,402 L444,408 Z" fill="url(#treeLight)"/>
+    </g>
+
+    <!-- Ярус 3 -->
+    <g id="tier-3">
+      <path d="M300,215 L175,342 L206,336 L194,356 L242,346 L236,364 L280,352 L300,364 L320,352 L364,364 L358,346 L406,356 L394,336 L425,342 Z" fill="url(#treeDark)"/>
+      <path d="M300,208 L190,326 L220,320 L210,338 L256,330 L252,346 L300,336 L348,346 L344,330 L390,338 L380,320 L410,326 Z" fill="url(#treeMid)"/>
+    </g>
+
+    <!-- Ярус 2 -->
+    <g id="tier-2">
+      <path d="M300,152 L212,262 L238,256 L228,274 L268,266 L264,282 L300,272 L336,282 L332,266 L372,274 L362,256 L388,262 Z" fill="url(#treeDark)"/>
+      <path d="M300,146 L224,248 L248,244 L240,260 L278,252 L300,262 L322,252 L360,260 L352,244 L376,248 Z" fill="url(#treeLight)"/>
+    </g>
+
+    <!-- Верхній ярус (1) -->
+    <g id="tier-1">
+      <path d="M300,104 L246,192 L268,188 L260,202 L288,196 L300,206 L312,196 L340,202 L332,188 L354,192 Z" fill="url(#treeMid)"/>
+      <path d="M300,100 L256,178 L278,175 L274,188 L300,182 L326,188 L322,175 L344,178 Z" fill="url(#treeLight)"/>
+    </g>
+
+    <!-- Деталізовані голки на гілках -->
+    <g id="needles-layer" stroke="#34d399" stroke-width="1.3" stroke-linecap="round" opacity="0.55"></g>
+
+    <!-- Декоративні нитки гірлянди -->
+    <path d="M262,175 Q300,195 338,175" fill="none" stroke="rgba(255,215,0,0.45)" stroke-width="2" stroke-dasharray="4 4"/>
+    <path d="M228,245 Q300,275 372,245" fill="none" stroke="rgba(255,215,0,0.45)" stroke-width="2" stroke-dasharray="4 4"/>
+    <path d="M192,325 Q300,362 408,325" fill="none" stroke="rgba(255,215,0,0.45)" stroke-width="2" stroke-dasharray="4 4"/>
+    <path d="M158,412 Q300,455 442,412" fill="none" stroke="rgba(255,215,0,0.45)" stroke-width="2" stroke-dasharray="4 4"/>
+    <path d="M132,495 Q300,540 468,495" fill="none" stroke="rgba(255,215,0,0.45)" stroke-width="2" stroke-dasharray="4 4"/>
+
+    <!-- Маленькі декоративні вогники на гілках -->
+    <g id="mini-lights"></g>
+
+    <!-- Тризуб на верхівці ялинки (9 сегментів, які засвічуються по черзі) -->
+    <g id="tridentGroup" transform="translate(268, 12) scale(0.64)">
+      <!-- 1. Центральний спис (верх) -->
+      <path id="tri-0" class="trident-part" d="M50,4 L58,28 L54,28 L54,68 L46,68 L46,28 L42,28 Z"/>
+      <!-- 2. Центральний ромб/хрест -->
+      <path id="tri-1" class="trident-part" d="M50,64 L62,78 L50,92 L38,78 Z"/>
+      <!-- 3. Нижній вістря-основа -->
+      <path id="tri-2" class="trident-part" d="M44,92 L56,92 L56,116 L50,132 L44,116 Z"/>
+      <!-- 4. Лівий зовнішній зубець -->
+      <path id="tri-3" class="trident-part" d="M14,22 L24,34 L24,104 L14,104 Z"/>
+      <!-- 5. Правий зовнішній зубець -->
+      <path id="tri-4" class="trident-part" d="M86,22 L76,34 L76,104 L86,104 Z"/>
+      <!-- 6. Ліва внутрішня дуга -->
+      <path id="tri-5" class="trident-part" d="M24,62 C36,62 42,72 42,86 L34,86 C34,76 30,70 24,70 Z"/>
+      <!-- 7. Права внутрішня дуга -->
+      <path id="tri-6" class="trident-part" d="M76,62 C64,62 58,72 58,86 L66,86 C66,76 70,70 76,70 Z"/>
+      <!-- 8. Ліва нижня поперечина -->
+      <path id="tri-7" class="trident-part" d="M14,104 L44,104 L44,114 L14,114 Z"/>
+      <!-- 9. Права нижня поперечина -->
+      <path id="tri-8" class="trident-part" d="M56,104 L86,104 L86,114 L56,114 Z"/>
+    </g>
+  </svg>
+
+  <!-- Гірлянда кнопок -->
+  <div class="garland-layer" id="garlandLayer">
+    <button class="bulb-btn" data-index="0" style="left: 50%; top: 28%;">Україна</button>
+    <button class="bulb-btn" data-index="1" style="left: 39%; top: 40%;">вільна</button>
+    <button class="bulb-btn" data-index="2" style="left: 61%; top: 40%;">сильна</button>
+    <button class="bulb-btn" data-index="3" style="left: 33%; top: 53%;">рідна</button>
+    <button class="bulb-btn" data-index="4" style="left: 50%; top: 55%;">незламна</button>
+    <button class="bulb-btn" data-index="5" style="left: 67%; top: 53%;">прекрасна</button>
+    <button class="bulb-btn" data-index="6" style="left: 32%; top: 68%;">незалежна</button>
+    <button class="bulb-btn" data-index="7" style="left: 68%; top: 68%;">нескорена</button>
+    <button class="bulb-btn year-2027" data-index="8" style="left: 50%; top: 76%;">2027</button>
+  </div>
+
+  <!-- Фінальне привітання поверх ялинки -->
+  <div class="final-banner" id="finalBanner">
+    <p>🇺🇦 Перемоги, миру, сили бажають всім нам учні 8-А класу Ліцею № 105 м. Києва ! Слава Україні ! 🇺🇦</p>
+  </div>
+</main>
+
+<div class="bottom-controls">
+  <button class="reset-btn" id="resetBtn" type="button">↺ Почати спочатку</button>
+</div>
+
+<script>
+  // 1. Генерація голок на гілках та декоративних міні-вогників
+  const needlesLayer = document.getElementById('needles-layer');
+  const needleClusters = [
+    [300, 145, 25], [275, 175, 20], [325, 175, 20],
+    [245, 235, 24], [300, 230, 26], [355, 235, 24],
+    [215, 310, 26], [275, 305, 28], [330, 305, 28], [385, 310, 26],
+    [180, 395, 30], [245, 390, 32], [300, 385, 32], [355, 390, 32], [420, 395, 30],
+    [150, 480, 32], [215, 475, 34], [280, 470, 34], [340, 470, 34], [405, 475, 34], [455, 480, 32]
+  ];
+
+  needleClusters.forEach(([cx, cy, spread]) => {
+    for (let i = 0; i < 9; i++) {
+      const angle = (Math.PI * 0.15) + (i / 8) * (Math.PI * 0.7);
+      const x2 = cx + Math.cos(angle) * spread * (i % 2 === 0 ? 1 : -1);
+      const y2 = cy + Math.sin(angle) * (spread * 0.65);
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', cx);
+      line.setAttribute('y1', cy);
+      line.setAttribute('x2', x2.toFixed(1));
+      line.setAttribute('y2', y2.toFixed(1));
+      needlesLayer.appendChild(line);
+    }
+  });
+
+  const miniLights = document.getElementById('mini-lights');
+  const miniCoords = [
+    [265, 182], [335, 182], [235, 255], [300, 265], [365, 255],
+    [200, 338], [260, 348], [340, 348], [400, 338],
+    [168, 422], [235, 434], [300, 438], [365, 434], [432, 422],
+    [142, 502], [210, 514], [275, 518], [335, 518], [400, 514], [460, 502]
+  ];
+  const colors = ['#38bdf8', '#facc15', '#fb7185', '#4ade80'];
+  miniCoords.forEach(([x, y], idx) => {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', x);
+    c.setAttribute('cy', y);
+    c.setAttribute('r', '3.5');
+    c.setAttribute('fill', colors[idx % colors.length]);
+    c.setAttribute('opacity', '0.85');
+    miniLights.appendChild(c);
+  });
+
+  // 2. Звуковий синтезатор (Web Audio API — працює автономно без зовнішніх файлів)
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function playNote(freq, duration = 0.25, delay = 0) {
+    if (!soundEnabled) return;
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    const now = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.18, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  }
+
+  const scaleNotes = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50, 1174.66];
+
+  function playVictoryFanfare() {
+    const melody = [
+      [523.25, 0.18, 0.0],
+      [659.25, 0.18, 0.16],
+      [783.99, 0.18, 0.32],
+      [1046.50, 0.45, 0.48],
+      [783.99, 0.18, 0.85],
+      [1046.50, 0.65, 1.05]
+    ];
+    melody.forEach(([f, d, t]) => playNote(f, d, t));
+  }
+
+  // 3. Логіка інтерактивної гірлянди
+  const buttons = document.querySelectorAll('.bulb-btn');
+  const countEl = document.getElementById('count');
+  const finalBanner = document.getElementById('finalBanner');
+  const tridentGroup = document.getElementById('tridentGroup');
+  const soundToggle = document.getElementById('soundToggle');
+  const resetBtn = document.getElementById('resetBtn');
+
+  let litSet = new Set();
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.index);
+      if (litSet.has(idx)) return;
+
+      litSet.add(idx);
+      btn.classList.add('lit');
+
+      const part = document.getElementById(`tri-${idx}`);
+      if (part) part.classList.add('lit');
+
+      countEl.textContent = litSet.size;
+      playNote(scaleNotes[idx], 0.28, 0);
+
+      if (litSet.size === buttons.length) {
+        tridentGroup.classList.add('trident-complete');
+        finalBanner.classList.add('visible');
+        setTimeout(playVictoryFanfare, 250);
+      }
+    });
+  });
+
+  soundToggle.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    soundToggle.textContent = soundEnabled ? '🔊 Звук: УВІМК.' : '🔇 Звук: ВИМК.';
+  });
+
+  resetBtn.addEventListener('click', () => {
+    litSet.clear();
+    countEl.textContent = '0';
+    buttons.forEach((btn) => btn.classList.remove('lit'));
+    for (let i = 0; i < 9; i++) {
+      const part = document.getElementById(`tri-${i}`);
+      if (part) part.classList.remove('lit');
+    }
+    tridentGroup.classList.remove('trident-complete');
+    finalBanner.classList.remove('visible');
+  });
+
+  // 4. Легкий падаючий сніг на фоні (Canvas)
+  const canvas = document.getElementById('snow-canvas');
+  const ctx = canvas.getContext('2d');
+  let width = canvas.width = window.innerWidth;
+  let height = canvas.height = window.innerHeight;
+
+  window.addEventListener('resize', () => {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  });
+
+  const flakes = Array.from({ length: 75 }, () => ({
+    x: Math.random() * width,
+    y: Math.random() * height,
+    r: Math.random() * 2.6 + 1,
+    speedY: Math.random() * 0.9 + 0.35,
+    speedX: Math.random() * 0.5 - 0.25,
+    alpha: Math.random() * 0.55 + 0.25
+  }));
+
+  function animateSnow() {
+    ctx.clearRect(0, 0, width, height);
+    flakes.forEach((f) => {
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+      ctx.fill();
+
+      f.y += f.speedY;
+      f.x += f.speedX;
+
+      if (f.y > height + 5) {
+        f.y = -5;
+        f.x = Math.random() * width;
+      }
+      if (f.x > width + 5) f.x = -5;
+      if (f.x < -5) f.x = width + 5;
+    });
+    requestAnimationFrame(animateSnow);
+  }
+  animateSnow();
+</script>
+</body>
+</html>
