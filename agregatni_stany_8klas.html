@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Фізика 8 клас: Агрегатні стани речовини</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: #f0f4f8;
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      color: #ffffff;
+      padding: 18px 16px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: #e2e8f0;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 12px 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #475569;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #1d4ed8;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .content {
+      padding: 18px 16px 22px;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #2563eb;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .q-counter {
+      font-size: 0.85rem;
+      color: #64748b;
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .q-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 16px;
+      color: #0f172a;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      font-size: 1rem;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+      color: #1e293b;
+      cursor: pointer;
+      transition: all 0.15s;
+      line-height: 1.35;
+    }
+
+    .opt-btn:active {
+      transform: scale(0.98);
+    }
+
+    .opt-btn.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    .opt-btn.wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    .feedback-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .feedback-box.correct {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .feedback-box.wrong {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .action-btn {
+      margin-top: 16px;
+      width: 100%;
+      padding: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #ffffff;
+      cursor: pointer;
+      display: none;
+    }
+
+    .action-btn.visible {
+      display: block;
+    }
+
+    .tf-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .tf-btn {
+      flex: 1;
+      padding: 16px 10px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      color: #ffffff;
+      transition: transform 0.1s;
+    }
+
+    .tf-btn:active {
+      transform: scale(0.96);
+    }
+
+    .tf-true {
+      background: #16a34a;
+    }
+
+    .tf-false {
+      background: #dc2626;
+    }
+
+    .result-card {
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .score-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: #eff6ff;
+      border: 6px solid #2563eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #1d4ed8;
+    }
+
+    .state-card {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .state-card h3 {
+      font-size: 1.05rem;
+      color: #1d4ed8;
+      margin-bottom: 8px;
+    }
+
+    .state-card p {
+      font-size: 0.92rem;
+      line-height: 1.45;
+      margin-bottom: 4px;
+    }
+
+    .ascii-box {
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: "Courier New", monospace;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-top: 8px;
+      white-space: pre;
+      text-align: center;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #64748b;
+      padding: 10px 12px 14px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <h1>Агрегатні стани речовини</h1>
+      <p>Фізика, 8 клас • § 18 • Офлайн-тренажер (Режим Б)</p>
+    </header>
+
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('quiz')">Тест (8)</button>
+      <button class="tab-btn" onclick="switchTab('tf')">Вірю / Не вірю</button>
+      <button class="tab-btn" onclick="switchTab('guide')">Шпаргалка</button>
+    </div>
+
+    <div class="content">
+      <!-- СЕКЦІЯ 1: ТЕСТ -->
+      <div id="quiz-section" class="section active">
+        <div class="progress-bar"><div id="quiz-progress" class="progress-fill"></div></div>
+        <div id="quiz-area">
+          <div class="q-counter">
+            <span id="quiz-num">Питання 1 з 8</span>
+            <span id="quiz-score-live">Бали: 0</span>
+          </div>
+          <div id="quiz-question" class="q-text"></div>
+          <div id="quiz-options" class="options-list"></div>
+          <div id="quiz-feedback" class="feedback-box"></div>
+          <button id="quiz-next-btn" class="action-btn" onclick="nextQuizQuestion()">Наступне питання →</button>
+        </div>
+        <div id="quiz-result" class="result-card" style="display: none;">
+          <div id="quiz-final-score" class="score-circle">0/8</div>
+          <h2 id="quiz-final-msg" style="margin-bottom: 8px;">Чудова робота!</h2>
+          <p id="quiz-final-desc" style="color: #475569; margin-bottom: 16px;"></p>
+          <button class="action-btn visible" onclick="restartQuiz()">Пройти тест ще раз</button>
+        </div>
+      </div>
+
+      <!-- СЕКЦІЯ 2: ВІРЮ / НЕ ВІРЮ -->
+      <div id="tf-section" class="section">
+        <div class="progress-bar"><div id="tf-progress" class="progress-fill"></div></div>
+        <div id="tf-area">
+          <div class="q-counter">
+            <span id="tf-num">Твердження 1 з 6</span>
+            <span id="tf-score-live">Вірно: 0</span>
+          </div>
+          <div id="tf-question" class="q-text"></div>
+          <div class="tf-buttons">
+            <button id="btn-true" class="tf-btn tf-true" onclick="checkTF(true)">✔ ВІРЮ</button>
+            <button id="btn-false" class="tf-btn tf-false" onclick="checkTF(false)">✖ НЕ ВІРЮ</button>
+          </div>
+          <div id="tf-feedback" class="feedback-box"></div>
+          <button id="tf-next-btn" class="action-btn" onclick="nextTF()">Далі →</button>
+        </div>
+        <div id="tf-result" class="result-card" style="display: none;">
+          <div id="tf-final-score" class="score-circle">0/6</div>
+          <h2 style="margin-bottom: 8px;">Гра завершена!</h2>
+          <p id="tf-final-desc" style="color: #475569; margin-bottom: 16px;"></p>
+          <button class="action-btn visible" onclick="restartTF()">Зіграти ще раз</button>
+        </div>
+      </div>
+
+      <!-- СЕКЦІЯ 3: ШПАРГАЛКА -->
+      <div id="guide-section" class="section">
+        <div class="state-card">
+          <h3>🧊 Твердий стан</h3>
+          <p><strong>Форма:</strong> стала</p>
+          <p><strong>Об’єм:</strong> сталий</p>
+          <p><strong>Частинки:</strong> щільно упаковані, коливаються біля положень рівноваги, сильне притягання.</p>
+          <div class="ascii-box">[o]-[o]-[o]
+ |   |   |
+[o]-[o]-[o]</div>
+        </div>
+
+        <div class="state-card">
+          <h3>💧 Рідкий стан</h3>
+          <p><strong>Форма:</strong> змінна (форма посудини)</p>
+          <p><strong>Об’єм:</strong> сталий</p>
+          <p><strong>Частинки:</strong> розташовані близько, але переміщуються (перестрибують/ковзають).</p>
+          <div class="ascii-box"> o  o-o  o
+o-o  o  o-o</div>
+        </div>
+
+        <div class="state-card">
+          <h3>💨 Газоподібний стан</h3>
+          <p><strong>Форма:</strong> змінна</p>
+          <p><strong>Об’єм:</strong> змінний (займає весь простір)</p>
+          <p><strong>Частинки:</strong> далеко одна від одної, рухаються хаотично, майже не притягуються.</p>
+          <div class="ascii-box">  o        o
+      o
+ o          o</div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Працює без інтернету • Фізика в укритті • 8 клас
+    </footer>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        q: "Який агрегатний стан речовини зберігає і форму, і об’єм?",
+        options: ["Твердий", "Рідкий", "Газоподібний"],
+        correct: 0,
+        exp: "У твердих тілах частинки міцно зв’язані силами притягання, тому вони зберігають і форму, і об’єм."
+      },
+      {
+        q: "Як рухаються молекули в рідині?",
+        options: [
+          "Лише коливаються на одному місці",
+          "Коливаються і перестрибують з місця на місце",
+          "Рухаються абсолютно вільно на великих відстанях"
+        ],
+        correct: 1,
+        exp: "Саме завдяки «перестрибуванню» молекул рідини є текучими й легко змінюють форму."
+      },
+      {
+        q: "Чому гази легко стискаються?",
+        options: [
+          "Бо молекули газу дуже м’які",
+          "Бо відстані між молекулами значно більші за їхні розміри",
+          "Бо в газах немає сил відштовхування"
+        ],
+        correct: 1,
+        exp: "Між молекулами газу багато вільного простору, тому їх легко зблизити."
+      },
+      {
+        q: "Що станеться з об’ємом 1 л води, якщо перелити її у пляшку місткістю 5 л?",
+        options: [
+          "Збільшиться до 5 л",
+          "Залишиться рівним 1 л",
+          "Зменшиться через тиск повітря"
+        ],
+        correct: 1,
+        exp: "Рідина приймає форму посудини, але зберігає свій власний об’єм."
+      },
+      {
+        q: "У якому стані речовини сили притягання між молекулами найслабші?",
+        options: ["У твердому", "У рідкому", "У газоподібному"],
+        correct: 2,
+        exp: "У газах відстані між молекулами великі, тому сили притягання майже не діють."
+      },
+      {
+        q: "Як називається властивість твердих тіл, за якої частинки утворюють чітку геометричну решітку?",
+        options: ["Аморфність", "Кристалічна будова", "Текучість"],
+        correct: 1,
+        exp: "Кристалічні тіла (сіль, лід, метали) мають впорядковану кристалічну решітку."
+      },
+      {
+        q: "Пластик або повітря в закритій пляшці в укритті: що легше стиснути руками?",
+        options: [
+          "Повітря в порожній закритій пляшці",
+          "Воду в повній закритій пляшці",
+          "Обидва стискаються однаково легко"
+        ],
+        correct: 0,
+        exp: "Газ (повітря) стискається легко, а рідина (вода) — практично нестислива."
+      },
+      {
+        q: "Чи відрізняються молекули льоду, рідкої води та водяної пари за своїм хімічним складом?",
+        options: [
+          "Так, у пари молекули менші",
+          "Ні, це ті самі молекули H₂O",
+          "Так, у льоду інша формула"
+        ],
+        correct: 1,
+        exp: "Агрегатний стан залежить не від будови молекули, а від їхнього взаємного розташування, руху та взаємодії."
+      }
+    ];
+
+    const tfData = [
+      { q: "Газ завжди займає весь об’єм посудини, у якій знаходиться.", ans: true, exp: "Вірно! Молекули газу вільно розлітаються по всьому простору." },
+      { q: "Рідина не має ні сталої форми, ні сталого об’єму.", ans: false, exp: "Не вірно! Рідина зберігає об’єм, змінюється лише її форма." },
+      { q: "У твердих тілах молекули взагалі не рухаються.", ans: false, exp: "Не вірно! Вони неперервно коливаються біля своїх положень рівноваги." },
+      { q: "Відстань між молекулами в рідині приблизно така сама, як у твердих тілах.", ans: true, exp: "Вірно! Тому рідини, як і тверді тіла, дуже важко стиснути." },
+      { q: "За різної температури одна й та сама речовина може перебувати в різних агрегатних станах.", ans: true, exp: "Вірно! Наприклад, вода може бути льодом, рідиною або парою." },
+      { q: "Молекули газу в основному притягуються одна до одної сильніше, ніж молекули сталі.", ans: false, exp: "Не вірно! У твердому тілі (сталі) сили притягання значно більші." }
+    ];
+
+    let qIdx = 0, qScore = 0;
+    let tfIdx = 0, tfScore = 0;
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', (tab === 'quiz' && i === 0) || (tab === 'tf' && i === 1) || (tab === 'guide' && i === 2));
+      });
+      document.getElementById('quiz-section').classList.toggle('active', tab === 'quiz');
+      document.getElementById('tf-section').classList.toggle('active', tab === 'tf');
+      document.getElementById('guide-section').classList.toggle('active', tab === 'guide');
+    }
+
+    // --- ЛОГІКА ТЕСТУ ---
+    function loadQuiz() {
+      const item = quizData[qIdx];
+      document.getElementById('quiz-num').textContent = `Питання ${qIdx + 1} з ${quizData.length}`;
+      document.getElementById('quiz-score-live').textContent = `Бали: ${qScore}`;
+      document.getElementById('quiz-progress').style.width = `${(qIdx / quizData.length) * 100}%`;
+      document.getElementById('quiz-question').textContent = item.q;
+      document.getElementById('quiz-feedback').className = 'feedback-box';
+      document.getElementById('quiz-feedback').textContent = '';
+      document.getElementById('quiz-next-btn').classList.remove('visible');
+
+      const optsDiv = document.getElementById('quiz-options');
+      optsDiv.innerHTML = '';
+      item.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = opt;
+        btn.onclick = () => selectOption(i, btn);
+        optsDiv.appendChild(btn);
+      });
+    }
+
+    function selectOption(idx, clickedBtn) {
+      const item = quizData[qIdx];
+      const allBtns = document.querySelectorAll('#quiz-options .opt-btn');
+      allBtns.forEach(b => b.disabled = true);
+
+      const fb = document.getElementById('quiz-feedback');
+      if (idx === item.correct) {
+        clickedBtn.classList.add('correct');
+        qScore++;
+        document.getElementById('quiz-score-live').textContent = `Бали: ${qScore}`;
+        fb.textContent = '✔ Правильно! ' + item.exp;
+        fb.className = 'feedback-box correct';
+      } else {
+        clickedBtn.classList.add('wrong');
+        allBtns[item.correct].classList.add('correct');
+        fb.textContent = '✖ Помилка. ' + item.exp;
+        fb.className = 'feedback-box wrong';
+      }
+      document.getElementById('quiz-next-btn').classList.add('visible');
+    }
+
+    function nextQuizQuestion() {
+      qIdx++;
+      if (qIdx < quizData.length) {
+        loadQuiz();
+      } else {
+        document.getElementById('quiz-progress').style.width = '100%';
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('quiz-result').style.display = 'block';
+        document.getElementById('quiz-final-score').textContent = `${qScore}/${quizData.length}`;
+        const msg = qScore >= 7 ? 'Відмінний результат!' : qScore >= 5 ? 'Добре засвоєно!' : 'Варто зазирнути у Шпаргалку!';
+        document.getElementById('quiz-final-msg').textContent = msg;
+        document.getElementById('quiz-final-desc').textContent = `Ви дали ${qScore} правильних відповідей із ${quizData.length}.`;
+      }
+    }
+
+    function restartQuiz() {
+      qIdx = 0; qScore = 0;
+      document.getElementById('quiz-area').style.display = 'block';
+      document.getElementById('quiz-result').style.display = 'none';
+      loadQuiz();
+    }
+
+    // --- ЛОГІКА ВІРЮ / НЕ ВІРЮ ---
+    function loadTF() {
+      const item = tfData[tfIdx];
+      document.getElementById('tf-num').textContent = `Твердження ${tfIdx + 1} з ${tfData.length}`;
+      document.getElementById('tf-score-live').textContent = `Вірно: ${tfScore}`;
+      document.getElementById('tf-progress').style.width = `${(tfIdx / tfData.length) * 100}%`;
+      document.getElementById('tf-question').textContent = item.q;
+      document.getElementById('tf-feedback').className = 'feedback-box';
+      document.getElementById('tf-next-btn').classList.remove('visible');
+      document.getElementById('btn-true').disabled = false;
+      document.getElementById('btn-false').disabled = false;
+    }
+
+    function checkTF(userChoice) {
+      const item = tfData[tfIdx];
+      document.getElementById('btn-true').disabled = true;
+      document.getElementById('btn-false').disabled = true;
+
+      const fb = document.getElementById('tf-feedback');
+      if (userChoice === item.ans) {
+        tfScore++;
+        document.getElementById('tf-score-live').textContent = `Вірно: ${tfScore}`;
+        fb.textContent = item.exp;
+        fb.className = 'feedback-box correct';
+      } else {
+        fb.textContent = item.exp;
+        fb.className = 'feedback-box wrong';
+      }
+      document.getElementById('tf-next-btn').classList.add('visible');
+    }
+
+    function nextTF() {
+      tfIdx++;
+      if (tfIdx < tfData.length) {
+        loadTF();
+      } else {
+        document.getElementById('tf-progress').style.width = '100%';
+        document.getElementById('tf-area').style.display = 'none';
+        document.getElementById('tf-result').style.display = 'block';
+        document.getElementById('tf-final-score').textContent = `${tfScore}/${tfData.length}`;
+        document.getElementById('tf-final-desc').textContent = `Правильних відповідей: ${tfScore} із ${tfData.length}.`;
+      }
+    }
+
+    function restartTF() {
+      tfIdx = 0; tfScore = 0;
+      document.getElementById('tf-area').style.display = 'block';
+      document.getElementById('tf-result').style.display = 'none';
+      loadTF();
+    }
+
+    loadQuiz();
+    loadTF();
+  </script>
+</body>
+</html>
