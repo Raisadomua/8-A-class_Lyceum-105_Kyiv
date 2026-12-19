@@ -1,0 +1,791 @@
+html_content = """<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Фізика 10 клас: Рух та стійкість тіла на похилій площині</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: #f1f5f9;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 760px;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #ffffff;
+      padding: 20px 18px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      opacity: 0.92;
+    }
+
+    .tabs {
+      display: flex;
+      background: #e2e8f0;
+      padding: 5px;
+      gap: 5px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 12px 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #475569;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #1e40af;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .content {
+      padding: 18px;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    /* СИМУЛЯЦІЯ */
+    .status-banner {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      text-align: center;
+      margin-bottom: 12px;
+      border: 2px solid transparent;
+    }
+
+    .status-rest { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+    .status-const { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .status-accel { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+    .status-tip { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+
+    canvas {
+      width: 100%;
+      height: 320px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      display: block;
+      margin-bottom: 14px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .control-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-accent { background: #0f172a; color: #fff; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+    }
+
+    .metric-box {
+      background: #ffffff;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      text-align: center;
+    }
+
+    .metric-box span {
+      display: block;
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+
+    .metric-box strong {
+      font-size: 1rem;
+      color: #0f172a;
+    }
+
+    /* ТРЕНАЖЕР */
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #2563eb;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #64748b;
+      margin-bottom: 10px;
+    }
+
+    .level-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .lvl-1 { background: #e0f2fe; color: #0369a1; }
+    .lvl-2 { background: #dcfce7; color: #166534; }
+    .lvl-3 { background: #fef3c7; color: #b45309; }
+    .lvl-4 { background: #fee2e2; color: #b91c1c; }
+
+    .q-text {
+      font-size: 1.08rem;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+      font-size: 0.96rem;
+      color: #0f172a;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .opt-btn.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    .opt-btn.wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .feedback.correct { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .feedback.wrong { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    .result-box {
+      text-align: center;
+      padding: 20px 10px;
+    }
+
+    .score-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: #eff6ff;
+      border: 6px solid #2563eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #1e40af;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #64748b;
+      padding: 12px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Похила площина: рух і перекидання</h1>
+      <p>Фізика, 10 клас • Інтерактивна симуляція та тренажер (працює офлайн)</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('sim')">⚙️ Симуляція</button>
+      <button class="tab-btn" onclick="switchTab('quiz')">📝 Тренажер (8 вправ)</button>
+    </div>
+
+    <div class="content">
+      <!-- ВКЛАДКА 1: СИМУЛЯЦІЯ -->
+      <div id="sim-section" class="section active">
+        <div id="status-banner" class="status-banner status-rest">Стан: 1. Спокій (tg α ≤ μ)</div>
+
+        <canvas id="plane-canvas" width="700" height="320"></canvas>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="startSim()">▶ Запустити / Поштовх</button>
+          <button class="btn btn-secondary" onclick="resetSim()">↺ Скинути</button>
+          <button class="btn btn-accent" onclick="toggleVectors()">↕ Вектори сил</button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-card">
+            <div class="control-label">
+              <span>Кут нахилу площини α</span>
+              <span id="alpha-val">20°</span>
+            </div>
+            <input id="alpha-slider" type="range" min="5" max="60" value="20" oninput="updateParams()">
+          </div>
+
+          <div class="control-card">
+            <div class="control-label">
+              <span>Коефіцієнт тертя μ</span>
+              <span id="mu-val">0.45</span>
+            </div>
+            <input id="mu-slider" type="range" min="0.05" max="1.20" step="0.01" value="0.45" oninput="updateParams()">
+          </div>
+
+          <div class="control-card">
+            <div class="control-label">
+              <span>Ширина основи бруска b</span>
+              <span id="b-val">60 см</span>
+            </div>
+            <input id="b-slider" type="range" min="25" max="100" value="60" oninput="updateParams()">
+          </div>
+
+          <div class="control-card">
+            <div class="control-label">
+              <span>Висота бруска h</span>
+              <span id="h-val">50 см</span>
+            </div>
+            <input id="h-slider" type="range" min="25" max="120" value="50" oninput="updateParams()">
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-box"><span>tg α</span><strong id="m-tg">0.36</strong></div>
+          <div class="metric-box"><span>Коефіцієнт μ</span><strong id="m-mu">0.45</strong></div>
+          <div class="metric-box"><span>Відношення b / h</span><strong id="m-bh">1.20</strong></div>
+          <div class="metric-box"><span>Прискорення a</span><strong id="m-acc">0.00 м/с²</strong></div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА 2: ТРЕНАЖЕР -->
+      <div id="quiz-section" class="section">
+        <div class="progress-bar"><div id="quiz-progress" class="progress-fill"></div></div>
+        <div id="quiz-area">
+          <div class="q-meta">
+            <span id="q-counter">Вправа 1 з 8</span>
+            <span id="q-score">Бали: 0</span>
+          </div>
+          <div id="q-level" class="level-badge lvl-1">Рівень 1</div>
+          <div id="q-text" class="q-text"></div>
+          <div id="q-options" class="options"></div>
+          <div id="q-feedback" class="feedback"></div>
+          <button id="q-next" class="btn btn-primary" style="display:none; width:100%; margin-top:14px;" onclick="nextQuestion()">Наступна вправа →</button>
+        </div>
+
+        <div id="quiz-result" class="result-box" style="display:none;">
+          <div id="final-score" class="score-circle">0/8</div>
+          <h2 id="final-title" style="margin-bottom:8px;">Молодець!</h2>
+          <p id="final-desc" style="color:#475569; margin-bottom:16px;"></p>
+          <button class="btn btn-primary" onclick="restartQuiz()">Пройти тренажер ще раз</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      10 клас • Фізика • Механіка • Повністю автономний україномовний HTML-ресурс
+    </footer>
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach((b, i) => {
+        b.classList.toggle('active', (tab === 'sim' && i === 0) || (tab === 'quiz' && i === 1));
+      });
+      document.getElementById('sim-section').classList.toggle('active', tab === 'sim');
+      document.getElementById('quiz-section').classList.toggle('active', tab === 'quiz');
+    }
+
+    // --- СИМУЛЯЦІЯ ---
+    const canvas = document.getElementById('plane-canvas');
+    const ctx = canvas.getContext('2d');
+    const g = 9.81;
+
+    let alphaDeg = 20;
+    let mu = 0.45;
+    let bCm = 60;
+    let hCm = 50;
+    let showVectors = true;
+
+    let isRunning = false;
+    let s = 0;       // зміщення вниз вздовж площини (пікселі)
+    let v = 0;       // швидкість (пікселі/кадр)
+    let tipAngle = 0;
+    let animId = null;
+
+    function getState() {
+      const rad = alphaDeg * Math.PI / 180;
+      const tg = Math.tan(rad);
+      const bh = bCm / hCm;
+      if (tg > bh && mu >= bh) {
+        return { code: 'tip', text: 'Стан: 4. Перекидання (tg α > b/h та μ ≥ b/h)', cls: 'status-tip', a: 0 };
+      } else if (Math.abs(tg - mu) <= 0.02) {
+        return { code: 'const', text: 'Стан: 2. Рівномірне ковзання (tg α ≈ μ, після поштовху)', cls: 'status-const', a: 0 };
+      } else if (tg > mu) {
+        const a = g * (Math.sin(rad) - mu * Math.cos(rad));
+        return { code: 'accel', text: 'Стан: 3. Рівноприскорене ковзання (tg α > μ)', cls: 'status-accel', a: a };
+      } else {
+        return { code: 'rest', text: 'Стан: 1. Спокій (tg α ≤ μ)', cls: 'status-rest', a: 0 };
+      }
+    }
+
+    function updateParams() {
+      alphaDeg = parseFloat(document.getElementById('alpha-slider').value);
+      mu = parseFloat(document.getElementById('mu-slider').value);
+      bCm = parseFloat(document.getElementById('b-slider').value);
+      hCm = parseFloat(document.getElementById('h-slider').value);
+
+      document.getElementById('alpha-val').textContent = alphaDeg + '°';
+      document.getElementById('mu-val').textContent = mu.toFixed(2);
+      document.getElementById('b-val').textContent = bCm + ' см';
+      document.getElementById('h-val').textContent = hCm + ' см';
+
+      const rad = alphaDeg * Math.PI / 180;
+      const st = getState();
+      document.getElementById('m-tg').textContent = Math.tan(rad).toFixed(2);
+      document.getElementById('m-mu').textContent = mu.toFixed(2);
+      document.getElementById('m-bh').textContent = (bCm / hCm).toFixed(2);
+      document.getElementById('m-acc').textContent = st.a.toFixed(2) + ' м/с²';
+
+      const banner = document.getElementById('status-banner');
+      banner.textContent = st.text;
+      banner.className = 'status-banner ' + st.cls;
+
+      resetSim();
+    }
+
+    function toggleVectors() {
+      showVectors = !showVectors;
+      drawScene();
+    }
+
+    function resetSim() {
+      isRunning = false;
+      if (animId) cancelAnimationFrame(animId);
+      s = 0;
+      v = 0;
+      tipAngle = 0;
+      drawScene();
+    }
+
+    function startSim() {
+      if (isRunning) return;
+      const st = getState();
+      if (st.code === 'const') {
+        v = 2.0; // початковий поштовх
+      }
+      isRunning = true;
+      step();
+    }
+
+    function step() {
+      if (!isRunning) return;
+      const st = getState();
+      const maxDist = 230;
+
+      if (st.code === 'rest') {
+        isRunning = false;
+      } else if (st.code === 'const') {
+        s += v;
+        if (s > maxDist) isRunning = false;
+      } else if (st.code === 'accel') {
+        v += st.a * 0.04;
+        s += v;
+        if (s > maxDist) isRunning = false;
+      } else if (st.code === 'tip') {
+        tipAngle += 0.035;
+        if (tipAngle > Math.PI / 2 - (alphaDeg * Math.PI / 180)) {
+          tipAngle = Math.PI / 2 - (alphaDeg * Math.PI / 180);
+          isRunning = false;
+        }
+      }
+
+      drawScene();
+      if (isRunning) animId = requestAnimationFrame(step);
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, label) {
+      const head = 8;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      if (label) {
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillText(label, x2 + 6 * Math.cos(angle), y2 + 6 * Math.sin(angle) + 4);
+      }
+      ctx.restore();
+    }
+
+    function drawScene() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const baseX = 110;
+      const baseY = 280;
+      const planeLen = 460;
+      const rad = alphaDeg * Math.PI / 180;
+      const topX = baseX + planeLen * Math.cos(rad);
+      const topY = baseY - planeLen * Math.sin(rad);
+
+      // Підлога
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(40, baseY);
+      ctx.lineTo(660, baseY);
+      ctx.stroke();
+
+      // Похила площина
+      ctx.fillStyle = '#e2e8f0';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(baseX, baseY);
+      ctx.lineTo(topX, topY);
+      ctx.lineTo(topX, baseY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Кут alpha
+      ctx.beginPath();
+      ctx.arc(baseX, baseY, 45, -rad, 0);
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#1d4ed8';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillText('α = ' + alphaDeg + '°', baseX + 52, baseY - 10);
+
+      // Координати бруска на площині
+      const distFromTop = 80 + s;
+      const distFromBase = planeLen - distFromTop;
+      const bW = bCm * 0.9;
+      const bH = hCm * 0.9;
+
+      const pivotX = baseX + (distFromBase - bW / 2) * Math.cos(rad);
+      const pivotY = baseY - (distFromBase - bW / 2) * Math.sin(rad);
+
+      ctx.save();
+      ctx.translate(pivotX, pivotY);
+      ctx.rotate(-rad - tipAngle);
+
+      // Малюємо брусок (лівий нижній кут = (0,0) -> вісь обертання при перекиданні)
+      ctx.fillStyle = '#d97706';
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 2;
+      ctx.fillRect(0, -bH, bW, bH);
+      ctx.strokeRect(0, -bH, bW, bH);
+
+      // Центр мас C
+      const cx = bW / 2;
+      const cy = -bH / 2;
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Вектори сил
+      if (showVectors) {
+        const cosA = Math.cos(rad + tipAngle);
+        const sinA = Math.sin(rad + tipAngle);
+        const worldCX = pivotX + cx * cosA + (-cy) * (-sinA);
+        const worldCY = pivotY - cx * sinA + cy * cosA;
+
+        // Сила тяжіння mg (вертикально вниз)
+        drawArrow(worldCX, worldCY, worldCX, worldCY + 65, '#dc2626', 'mg');
+
+        // Нормальна реакція N (перпендикулярно до площини)
+        const nLen = 58 * Math.cos(rad);
+        const nx = worldCX - nLen * Math.sin(rad);
+        const ny = worldCY - nLen * Math.cos(rad);
+        drawArrow(worldCX, worldCY, nx, ny, '#2563eb', 'N');
+
+        // Сила тертя Fтер (вгору вздовж площини)
+        const fLen = 45;
+        const fx = worldCX + fLen * Math.cos(rad);
+        const fy = worldCY - fLen * Math.sin(rad);
+        drawArrow(worldCX, worldCY, fx, fy, '#16a34a', 'Fтер');
+      }
+    }
+
+    // --- ТРЕНАЖЕР ---
+    const questions = [
+      {
+        level: 'Рівень 1 • Початковий', cls: 'lvl-1',
+        q: 'Який вид сили тертя утримує брусок у стані спокою на похилій площині?',
+        opts: ['Сила тертя ковзання', 'Сила тертя спокою', 'Сила тертя кочення'],
+        correct: 1,
+        exp: 'Поки тіло не рухається, його утримує саме сила тертя спокою.'
+      },
+      {
+        level: 'Рівень 1 • Початковий', cls: 'lvl-1',
+        q: 'За якої умови брусок залишається у спокої на похилій площині (без перекидання)?',
+        opts: ['tg α ≤ μ', 'tg α > μ', 'tg α = b / h'],
+        correct: 0,
+        exp: 'Спокій можливий, доки скочувальна складова mg sin α не перевищує максимальну силу тертя спокою μ mg cos α.'
+      },
+      {
+        level: 'Рівень 2 • Середній', cls: 'lvl-2',
+        q: 'Брусок рівномірно ковзає вниз похилою площиною. Чому дорівнює рівнодійна всіх сил, що діють на нього?',
+        opts: ['mg sin α', 'μ mg cos α', 'Нулю'],
+        correct: 2,
+        exp: 'За першим законом Ньютона, під час рівномірного прямолінійного руху рівнодійна сил дорівнює нулю.'
+      },
+      {
+        level: 'Рівень 2 • Середній', cls: 'lvl-2',
+        q: 'За якого кута нахилу площини можливе рівномірне ковзання тіла, якщо μ = 1?',
+        opts: ['30°', '45°', '60°'],
+        correct: 1,
+        exp: 'Умова рівномірного ковзання: tg α = μ = 1, отже α = 45°.'
+      },
+      {
+        level: 'Рівень 3 • Достатній', cls: 'lvl-3',
+        q: 'Запишіть формулу для обчислення прискорення тіла, яке ковзає вниз похилою площиною з тертям:',
+        opts: ['a = g (sin α + μ cos α)', 'a = g (sin α − μ cos α)', 'a = μ g cos α'],
+        correct: 1,
+        exp: 'Із II закону Ньютона: ma = mg sin α − μ mg cos α ⇒ a = g (sin α − μ cos α).'
+      },
+      {
+        level: 'Рівень 3 • Достатній', cls: 'lvl-3',
+        q: 'Обчисліть приблизне прискорення бруска, якщо α = 30°, μ = 0,2, g = 10 м/с² (cos 30° ≈ 0,87).',
+        opts: ['3,26 м/с²', '5,00 м/с²', '6,74 м/с²'],
+        correct: 0,
+        exp: 'a = 10 · (0,5 − 0,2 · 0,87) = 10 · (0,5 − 0,174) = 3,26 м/с².'
+      },
+      {
+        level: 'Рівень 4 • Високий', cls: 'lvl-4',
+        q: 'За якої геометричної умови тіло на похилій площині почне перекидатися (якщо тертя достатньо велике)?',
+        opts: ['tg α < b / h', 'tg α > b / h', 'tg α = μ · b / h'],
+        correct: 1,
+        exp: 'Перекидання відбувається, коли вертикаль із центра мас виходить за межі опорної грані: tg α > b / h.'
+      },
+      {
+        level: 'Рівень 4 • Високий', cls: 'lvl-4',
+        q: 'Брусок має ширину b = 4 см і висоту h = 8 см. Коефіцієнт тертя μ = 0,7. Що станеться раніше при поступовому збільшенні кута α?',
+        opts: ['Він почне ковзати', 'Він перекинеться', 'Залишиться у спокої до 90°'],
+        correct: 1,
+        exp: 'b/h = 4/8 = 0,5. Оскільки μ = 0,7 > 0,5, умова перекидання tg α > 0,5 настане раніше, ніж ковзання (tg α > 0,7).'
+      }
+    ];
+
+    let qIdx = 0, score = 0;
+
+    function loadQuestion() {
+      const item = questions[qIdx];
+      document.getElementById('q-counter').textContent = `Вправа ${qIdx + 1} з ${questions.length}`;
+      document.getElementById('q-score').textContent = `Бали: ${score}`;
+      document.getElementById('quiz-progress').style.width = `${(qIdx / questions.length) * 100}%`;
+
+      const lvl = document.getElementById('q-level');
+      lvl.textContent = item.level;
+      lvl.className = 'level-badge ' + item.cls;
+
+      document.getElementById('q-text').textContent = item.q;
+      const fb = document.getElementById('q-feedback');
+      fb.className = 'feedback';
+      fb.textContent = '';
+      document.getElementById('q-next').style.display = 'none';
+
+      const optsDiv = document.getElementById('q-options');
+      optsDiv.innerHTML = '';
+      item.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(i, btn);
+        optsDiv.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(idx, btn) {
+      const item = questions[qIdx];
+      document.querySelectorAll('#q-options .opt-btn').forEach(b => b.disabled = true);
+      const fb = document.getElementById('q-feedback');
+
+      if (idx === item.correct) {
+        btn.classList.add('correct');
+        score++;
+        document.getElementById('q-score').textContent = `Бали: ${score}`;
+        fb.textContent = '✔ Правильно! ' + item.exp;
+        fb.className = 'feedback correct';
+      } else {
+        btn.classList.add('wrong');
+        document.querySelectorAll('#q-options .opt-btn')[item.correct].classList.add('correct');
+        fb.textContent = '✖ Не зовсім. ' + item.exp;
+        fb.className = 'feedback wrong';
+      }
+      document.getElementById('q-next').style.display = 'block';
+    }
+
+    function nextQuestion() {
+      qIdx++;
+      if (qIdx < questions.length) {
+        loadQuestion();
+      } else {
+        document.getElementById('quiz-progress').style.width = '100%';
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('quiz-result').style.display = 'block';
+        document.getElementById('final-score').textContent = `${score}/${questions.length}`;
+        document.getElementById('final-title').textContent = score >= 7 ? 'Відмінний результат!' : score >= 5 ? 'Добре засвоєно!' : 'Спробуйте ще раз у симуляції!';
+        document.getElementById('final-desc').textContent = `Ви правильно виконали ${score} із ${questions.length} вправ.`;
+      }
+    }
+
+    function restartQuiz() {
+      qIdx = 0; score = 0;
+      document.getElementById('quiz-area').style.display = 'block';
+      document.getElementById('quiz-result').style.display = 'none';
+      loadQuestion();
+    }
+
+    updateParams();
+    loadQuestion();
+  </script>
+</body>
+</html>
+"""
+
+with open("pohyla_ploshchyna_10klas.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("HTML file created successfully.")
+
